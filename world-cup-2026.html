@@ -89,6 +89,11 @@
   .mteam.fav{opacity:1;border-left-color:var(--acc)}
   .mteam.me{background:#14241a}
   .mteam.empty{opacity:.4;cursor:default}
+  .mteam.opt{opacity:.92;cursor:default;border-left-color:#3a3320}
+  .mteam.opt .mnm{font-style:italic}
+  .mteam.lock{cursor:default}
+  .mteam.elim{opacity:.42}
+  .match.mlock{border-color:#2a4030;background:#0c1712}
   .mnm{flex:1;font-family:'Oswald';font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .slot{font-size:9px;color:#6f8a69;background:#15241b;padding:2px 5px;border-radius:5px}
   .pteams{display:grid;grid-template-columns:1fr 1fr;gap:6px}
@@ -245,11 +250,43 @@ function parseScoreText(text){var list=[],bad=0;(""+text).split(/\n+/).forEach(f
  list.push({home:home,away:away,hs:+m[2],as:+m[3]});});return{list:list,bad:bad};}
 
 var SEED=[
- {home:"Mexico",away:"South Africa",hs:2,as:0},{home:"South Korea",away:"Czechia",hs:2,as:1},
- {home:"Canada",away:"Bosnia & Herzegovina",hs:1,as:1},{home:"Switzerland",away:"Qatar",hs:1,as:1},
- {home:"Brazil",away:"Morocco",hs:1,as:1},{home:"Scotland",away:"Haiti",hs:1,as:0},
- {home:"United States",away:"Paraguay",hs:4,as:1},{home:"Australia",away:"Türkiye",hs:2,as:0},
- {home:"Iran",away:"New Zealand",hs:2,as:2}
+ {home:"Mexico",away:"South Africa",hs:2,as:0},{home:"South Korea",away:"Czechia",hs:2,as:1},{home:"Czechia",away:"South Africa",hs:1,as:1},{home:"Mexico",away:"South Korea",hs:1,as:0},{home:"Mexico",away:"Czechia",hs:3,as:0},{home:"South Africa",away:"South Korea",hs:1,as:0},
+ {home:"Canada",away:"Bosnia & Herzegovina",hs:1,as:1},{home:"Switzerland",away:"Qatar",hs:1,as:1},{home:"Switzerland",away:"Bosnia & Herzegovina",hs:4,as:1},{home:"Canada",away:"Qatar",hs:6,as:0},{home:"Switzerland",away:"Canada",hs:3,as:1},{home:"Bosnia & Herzegovina",away:"Qatar",hs:3,as:1},
+ {home:"Brazil",away:"Morocco",hs:1,as:1},{home:"Scotland",away:"Haiti",hs:1,as:0},{home:"Scotland",away:"Morocco",hs:0,as:1},{home:"Brazil",away:"Haiti",hs:3,as:0},{home:"Scotland",away:"Brazil",hs:0,as:3},{home:"Morocco",away:"Haiti",hs:4,as:2},
+ {home:"United States",away:"Paraguay",hs:4,as:1},{home:"Australia",away:"Türkiye",hs:2,as:0},{home:"United States",away:"Australia",hs:2,as:0},{home:"Türkiye",away:"Paraguay",hs:0,as:1},{home:"Türkiye",away:"United States",hs:3,as:2},{home:"Paraguay",away:"Australia",hs:0,as:0},
+ {home:"Germany",away:"Curaçao",hs:7,as:1},{home:"Ivory Coast",away:"Ecuador",hs:1,as:0},{home:"Germany",away:"Ivory Coast",hs:2,as:1},{home:"Ecuador",away:"Curaçao",hs:0,as:0},{home:"Curaçao",away:"Ivory Coast",hs:0,as:2},{home:"Ecuador",away:"Germany",hs:2,as:1},
+ {home:"Netherlands",away:"Japan",hs:2,as:2},{home:"Sweden",away:"Tunisia",hs:5,as:1},{home:"Netherlands",away:"Sweden",hs:5,as:1},{home:"Japan",away:"Tunisia",hs:4,as:0},{home:"Japan",away:"Sweden",hs:1,as:1},{home:"Netherlands",away:"Tunisia",hs:3,as:1},
+ {home:"Belgium",away:"Egypt",hs:1,as:1},{home:"Iran",away:"New Zealand",hs:2,as:2},{home:"Belgium",away:"Iran",hs:0,as:0},{home:"Egypt",away:"New Zealand",hs:3,as:1},{home:"Egypt",away:"Iran",hs:1,as:1},{home:"Belgium",away:"New Zealand",hs:5,as:1},
+ {home:"Spain",away:"Cape Verde",hs:0,as:0},{home:"Spain",away:"Saudi Arabia",hs:4,as:0},
+ {home:"Norway",away:"Iraq",hs:4,as:1},{home:"France",away:"Senegal",hs:3,as:1},{home:"France",away:"Iraq",hs:3,as:0},{home:"Norway",away:"Senegal",hs:3,as:2},
+ {home:"Argentina",away:"Algeria",hs:3,as:0},{home:"Austria",away:"Jordan",hs:3,as:1},{home:"Argentina",away:"Austria",hs:2,as:0},{home:"Algeria",away:"Jordan",hs:2,as:1},
+ {home:"Portugal",away:"DR Congo",hs:1,as:1},{home:"Colombia",away:"Uzbekistan",hs:3,as:1},{home:"Portugal",away:"Uzbekistan",hs:5,as:0},{home:"Colombia",away:"DR Congo",hs:1,as:0},
+ {home:"England",away:"Croatia",hs:4,as:2},{home:"Ghana",away:"Panama",hs:1,as:0},{home:"England",away:"Ghana",hs:0,as:0},{home:"Croatia",away:"Panama",hs:1,as:0}
+];
+
+// completion helpers
+function groupComplete(g,scores){for(var k=0;k<PAIRS.length;k++){var s=scores[g+"-"+k];if(!s||s.h===""||s.h==null||s.a===""||s.a==null)return false;}return true;}
+function allGroupsComplete(scores){for(var i=0;i<GROUPS.length;i++)if(!groupComplete(GROUPS[i],scores))return false;return true;}
+
+// Confirmed Round-of-32 bracket as published by FIFA (June 27). Slots not yet
+// decided are expressed as the possible qualifiers, never a guess.
+var R32_KNOWN=[
+ {m:73,home:{team:"South Africa"},away:{team:"Canada"}},
+ {m:74,home:{team:"Germany"},away:{team:"Paraguay"}},
+ {m:75,home:{team:"Netherlands"},away:{team:"Morocco"}},
+ {m:76,home:{team:"Brazil"},away:{team:"Japan"}},
+ {m:77,home:{team:"France"},away:{team:"Sweden"}},
+ {m:78,home:{team:"Ivory Coast"},away:{team:"Norway"}},
+ {m:79,home:{team:"Mexico"},away:{opt:"3rd",groups:["C","E","F","H","I"]}},
+ {m:80,home:{opt:"Winner",group:"L"},away:{opt:"3rd",groups:["E","H","I","J","K"]}},
+ {m:81,home:{team:"United States"},away:{team:"Bosnia & Herzegovina"}},
+ {m:82,home:{team:"Belgium"},away:{opt:"3rd",groups:["A","E","H","I","J"]}},
+ {m:83,home:{opt:"Runner-up",group:"K"},away:{opt:"Runner-up",group:"L"}},
+ {m:84,home:{team:"Spain"},away:{opt:"Runner-up",group:"J"}},
+ {m:85,home:{team:"Switzerland"},away:{opt:"3rd",groups:["E","F","G","I","J"]}},
+ {m:86,home:{team:"Argentina"},away:{team:"Cape Verde"}},
+ {m:87,home:{opt:"Winner",group:"K"},away:{opt:"3rd",groups:["D","E","I","J","L"]}},
+ {m:88,home:{team:"Australia"},away:{team:"Egypt"}}
 ];
 
 // ---- bracket structure ----
@@ -313,29 +350,57 @@ function assignThirds(q){
  bt(0);return out;
 }
 function fav(a,b){if(!a)return b;if(!b)return a;return strength(a)>=strength(b)?a:b;}
-function computeAll(scores,picks){
- picks=picks||{};
+function optLabel(side){if(!side)return "TBD";if(side.opt==="3rd")return "3rd place · Grp "+side.groups.join("/");return side.opt+" · Grp "+side.group;}
+function computeAll(scores,picks,ko){
+ picks=picks||{};ko=ko||{};
  var tables={};GROUPS.forEach(function(g){tables[g]=computeGroup(g,scores);});
  var winners={},runners={},thirds={};
  GROUPS.forEach(function(g){winners[g]=tables[g].sorted[0].team;runners[g]=tables[g].sorted[1].team;thirds[g]=tables[g].sorted[2];});
  var tr=GROUPS.map(function(g){var o={g:g};for(var k in thirds[g])o[k]=thirds[g][k];return o;}).sort(function(a,b){return b.pts-a.pts||b.gd-a.gd||b.gf-a.gf||b.team.qual-a.team.qual;});
  var ql=tr.slice(0,8).map(function(x){return x.g;}),assign=assignThirds(ql);
+ var done=allGroupsComplete(scores);
  var matches={};
- R32_SLOTS.forEach(function(s){
-  function res(ref){if(ref.t==="win")return winners[ref.g];if(ref.t==="run")return runners[ref.g];var g=assign[s.m];return g?thirds[g].team:null;}
-  matches[s.m]={m:s.m,round:"R32",venue:s.venue,date:s.date,home:res(s.home),away:res(s.away),
-   homeLbl:s.home.t==="win"?"Win "+s.home.g:s.home.t==="run"?"2nd "+s.home.g:"3rd",
-   awayLbl:s.away.t==="win"?"Win "+s.away.g:s.away.t==="run"?"2nd "+s.away.g:(assign[s.m]?"3rd "+assign[s.m]:"3rd")};
- });
+ if(done){
+  R32_SLOTS.forEach(function(s){
+   function res(ref){if(ref.t==="win")return winners[ref.g];if(ref.t==="run")return runners[ref.g];var g=assign[s.m];return g?thirds[g].team:null;}
+   matches[s.m]={m:s.m,round:"R32",venue:s.venue,date:s.date,home:res(s.home),away:res(s.away),homeChip:null,awayChip:null,
+    homeLbl:s.home.t==="win"?"Win "+s.home.g:s.home.t==="run"?"2nd "+s.home.g:"3rd",
+    awayLbl:s.away.t==="win"?"Win "+s.away.g:s.away.t==="run"?"2nd "+s.away.g:(assign[s.m]?"3rd "+assign[s.m]:"3rd")};
+  });
+ } else {
+  R32_KNOWN.forEach(function(k){var s=R32_SLOTS.filter(function(x){return x.m===k.m;})[0]||{};
+   matches[k.m]={m:k.m,round:"R32",venue:s.venue,date:s.date,
+    home:k.home.team?byName[k.home.team]:null,away:k.away.team?byName[k.away.team]:null,
+    homeChip:k.home.team?null:optLabel(k.home),awayChip:k.away.team?null:optLabel(k.away),
+    homeLbl:k.home.team?"":optLabel(k.home),awayLbl:k.away.team?"":optLabel(k.away)};
+  });
+ }
  var memoW={},memoL={};
- function winnerOf(m){if(memoW[m]!==undefined)return memoW[m];var mt=matches[m];if(!mt||!mt.home||!mt.away){memoW[m]=null;return null;}var w=(picks[m]&&(picks[m]===mt.home.name||picks[m]===mt.away.name))?byName[picks[m]]:fav(mt.home,mt.away);memoW[m]=w;memoL[m]=(w===mt.home?mt.away:mt.home);return w;}
+ function winnerOf(m){if(memoW[m]!==undefined)return memoW[m];var mt=matches[m];if(!mt||!mt.home||!mt.away){memoW[m]=null;return null;}
+  var w;if(ko[m]&&(ko[m]===mt.home.name||ko[m]===mt.away.name))w=byName[ko[m]];
+  else if(picks[m]&&(picks[m]===mt.home.name||picks[m]===mt.away.name))w=byName[picks[m]];
+  else w=fav(mt.home,mt.away);
+  memoW[m]=w;memoL[m]=(w===mt.home?mt.away:mt.home);return w;}
  Object.keys(KO).map(Number).sort(function(a,b){return a-b;}).forEach(function(m){
   var f=KO[m];var A=f[0]==="L"?(winnerOf(f[1]),memoL[f[1]]):winnerOf(f[1]);var B=f[0]==="L"?(winnerOf(f[2]),memoL[f[2]]):winnerOf(f[2]);
-  matches[m]={m:m,round:ROUND_OF[m],venue:KO_META[m].venue,date:KO_META[m].date,home:A,away:B,homeLbl:(f[0]==="L"?"L":"W")+f[1],awayLbl:(f[0]==="L"?"L":"W")+f[2]};
+  matches[m]={m:m,round:ROUND_OF[m],venue:KO_META[m].venue,date:KO_META[m].date,home:A,away:B,homeChip:null,awayChip:null,homeLbl:(f[0]==="L"?"L":"W")+f[1],awayLbl:(f[0]==="L"?"L":"W")+f[2]};
   winnerOf(m);
  });
+ Object.keys(matches).forEach(function(m){matches[m].locked=!!ko[m];matches[m].real=ko[m]||null;});
  var champion=memoW[104]||null;
- return{tables:tables,winners:winners,runners:runners,thirds:thirds,thirdRank:tr,qualifiedGroups:ql,matches:matches,winnerOf:function(m){return memoW[m]||null;},champion:champion};
+ return{tables:tables,winners:winners,runners:runners,thirds:thirds,thirdRank:tr,qualifiedGroups:ql,assign:assign,done:done,matches:matches,winnerOf:function(m){return memoW[m]||null;},loserOf:function(m){winnerOf(m);return memoL[m]||null;},champion:champion};
+}
+function parseKO(events,scores,picks){
+ var ko={};var koEv=(events||[]).filter(function(e){return e.state==="post"&&e.hn&&e.an&&!matchToCell(e.hn,e.an);});
+ if(!koEv.length)return ko;
+ for(var pass=0;pass<7;pass++){
+  var model=computeAll(scores,picks||{},ko);var changed=false;
+  for(var m=73;m<=104;m++){if(ko[m])continue;var mt=model.matches[m];if(!mt||!mt.home||!mt.away)continue;
+   var ev=null;for(var i=0;i<koEv.length;i++){var e=koEv[i];if((e.hn===mt.home.name&&e.an===mt.away.name)||(e.hn===mt.away.name&&e.an===mt.home.name)){ev=e;break;}}
+   if(ev){var wn=ev.hs>ev.as?ev.hn:ev.as>ev.hs?ev.an:(ev.winner||null);if(wn){ko[m]=wn;changed=true;}}}
+  if(!changed)break;
+ }
+ return ko;
 }
 
 // ---- Monte Carlo ----
@@ -394,7 +459,7 @@ function predictionScore(picks,actual){
  return{points:pts,detail:detail};
 }
 
-if(typeof module!=="undefined"&&module.exports){module.exports={TEAMS:TEAMS,byName:byName,byIdx:byIdx,GROUPS:GROUPS,gTeams:gTeams,PAIRS:PAIRS,norm:norm,canon:canon,canonTeam:canonTeam,ALIAS:ALIAS,ABBR:ABBR,matchToCell:matchToCell,applyResults:applyResults,parseScoreText:parseScoreText,SEED:SEED,R32_SLOTS:R32_SLOTS,KO:KO,KO_META:KO_META,ROUND_OF:ROUND_OF,VENUES:VENUES,band:band,POS:POS,strength:strength,lambdas:lambdas,pois:pois,matchProbs:matchProbs,liveProbs:liveProbs,winnerProbA:winnerProbA,poiSample:poiSample,computeGroup:computeGroup,assignThirds:assignThirds,fav:fav,computeAll:computeAll,simulateOnce:simulateOnce,runSim:runSim,scenarioFor:scenarioFor,remainingCellsForTeam:remainingCellsForTeam,predictionScore:predictionScore};}
+if(typeof module!=="undefined"&&module.exports){module.exports={TEAMS:TEAMS,byName:byName,byIdx:byIdx,GROUPS:GROUPS,gTeams:gTeams,PAIRS:PAIRS,norm:norm,canon:canon,canonTeam:canonTeam,ALIAS:ALIAS,ABBR:ABBR,matchToCell:matchToCell,applyResults:applyResults,parseScoreText:parseScoreText,SEED:SEED,R32_SLOTS:R32_SLOTS,KO:KO,KO_META:KO_META,ROUND_OF:ROUND_OF,VENUES:VENUES,band:band,POS:POS,strength:strength,lambdas:lambdas,pois:pois,matchProbs:matchProbs,liveProbs:liveProbs,winnerProbA:winnerProbA,poiSample:poiSample,computeGroup:computeGroup,assignThirds:assignThirds,fav:fav,computeAll:computeAll,simulateOnce:simulateOnce,runSim:runSim,scenarioFor:scenarioFor,remainingCellsForTeam:remainingCellsForTeam,predictionScore:predictionScore,groupComplete:groupComplete,allGroupsComplete:allGroupsComplete,R32_KNOWN:R32_KNOWN,parseKO:parseKO,optLabel:optLabel};}
 /* ============ PITCH26 — UI layer ============ */
 var ACC="#c6f02e", AUS="Australia";
 var SCB="https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.world/scoreboard?dates=20260611-20260719&limit=200";
@@ -421,14 +486,15 @@ var newsCache=null;
 var scorers=null;
 var detailIdx=null;
 var autoOn=false, autoTimer=null, prevSig="", goalFlash=false;
+var koResults={};
 
 function merged(){var o={};for(var k in liveScores)o[k]=liveScores[k];for(var k2 in manualScores)o[k2]=manualScores[k2];return o;}
 function esc(s){return (""+s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
 function flag(t,sz){var s=sz||20;var iso=(typeof t==="string"?(byName[t]||{}).iso:t.iso)||"";return '<img class="fl" src="https://flagcdn.com/'+iso+'.svg" width="'+s+'" alt="" loading="lazy">';}
 function L(k){try{return JSON.parse(localStorage.getItem("pitch26."+k));}catch(e){return null;}}
 function S(k,v){try{localStorage.setItem("pitch26."+k,JSON.stringify(v));}catch(e){}}
-function saveState(){S("favs",favs);S("primary",primaryTeam);S("accent",accent);S("picks",userPicks);S("predWin",predWin);S("aiProxy",aiProxy);S("cache",{ls:liveScores,t:lastUpdated?lastUpdated.getTime():null});}
-function loadState(){var f=L("favs");if(f)favs=f;var p=L("primary");if(p)primaryTeam=p;var a=L("accent");if(a)accent=a;var pk=L("picks");if(pk)userPicks=pk;var pw=L("predWin");if(pw)predWin=pw;var ap=L("aiProxy");if(ap)aiProxy=ap;var c=L("cache");if(c&&c.ls){liveScores=c.ls;if(c.t)lastUpdated=new Date(c.t);}}
+function saveState(){S("favs",favs);S("primary",primaryTeam);S("accent",accent);S("picks",userPicks);S("predWin",predWin);S("aiProxy",aiProxy);S("cache",{ls:liveScores,ko:koResults,t:lastUpdated?lastUpdated.getTime():null});}
+function loadState(){var f=L("favs");if(f)favs=f;var p=L("primary");if(p)primaryTeam=p;var a=L("accent");if(a)accent=a;var pk=L("picks");if(pk)userPicks=pk;var pw=L("predWin");if(pw)predWin=pw;var ap=L("aiProxy");if(ap)aiProxy=ap;var c=L("cache");if(c&&c.ls){liveScores=c.ls;if(c.ko)koResults=c.ko;if(c.t)lastUpdated=new Date(c.t);}}
 
 // ---- AEST helpers ----
 function aest(d){try{return d.toLocaleString("en-AU",{timeZone:"Australia/Brisbane",weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});}catch(e){return d.toUTCString();}}
@@ -451,6 +517,7 @@ function refresh(){
    if(state==="post")finals.push(rec);else if(state==="in")live.push(rec);
   });
   liveScores=applyResults(finals);liveList=live;events=evs;lastUpdated=new Date();status=finals.length?"ok":"empty";
+  try{koResults=parseKO(evs,liveScores,userPicks);}catch(e){}
   var sig=evs.filter(function(e){return e.state!=="pre";}).map(function(e){return e.id+":"+e.hs+"-"+e.as;}).join(",");
   if(autoOn&&prevSig&&sig!==prevSig){try{if(navigator.vibrate)navigator.vibrate([120,60,120]);}catch(e){}goalFlash=true;setTimeout(function(){goalFlash=false;try{render();}catch(e){}},4000);}
   prevSig=sig;saveState();
@@ -469,7 +536,7 @@ function toggleFav(n){var i=favs.indexOf(n);if(i>=0)favs.splice(i,1);else favs.p
 
 // ===================== RENDER =====================
 function render(){
- var model=computeAll(merged(),userPicks);
+ var model=computeAll(merged(),userPicks,koResults);
  document.documentElement.style.setProperty("--acc",accent);
  var tb=document.getElementById("tabs");if(tb)tb.innerHTML=tabsHTML();
  var app=document.getElementById("app");
@@ -538,15 +605,26 @@ function groupsHTML(model){
 }
 function pasteHTML(){return '<div class="paste"><button class="lnk" data-act="ptoggle">⌨ Paste results (offline fallback) ▾</button><div id="pbody" style="display:none;margin-top:9px"><textarea id="ptext" rows="4" placeholder="Australia 2-0 Türkiye&#10;USA 4-1 Paraguay"></textarea><div class="prow2"><button class="btn" data-act="papply">Apply</button><button class="lnk" data-act="pclear">Clear manual</button><span id="pmsg"></span></div></div></div>';}
 
-function teamCell(t,lbl,fav,m,side){if(!t)return '<div class="mteam empty"><span class="mnm">—</span><span class="slot">'+lbl+'</span></div>';var isF=fav&&fav.name===t.name;return '<div class="mteam '+(isF?"fav":"")+' '+(t.name===primaryTeam?"me":"")+'" data-pick="'+m+'|'+esc(t.name)+'">'+flag(t,18)+'<span class="mnm">'+esc(t.name)+'</span><span class="slot">'+lbl+'</span></div>';}
+function sideCell(mt,which){
+ var team=which==="h"?mt.home:mt.away;
+ var chip=which==="h"?mt.homeChip:mt.awayChip;
+ var lbl=which==="h"?mt.homeLbl:mt.awayLbl;
+ if(!team)return '<div class="mteam opt"><span class="mnm muted">'+esc(chip||lbl||"TBD")+'</span></div>';
+ var w=mt.winner,isW=w&&w.name===team.name,bothKnown=mt.home&&mt.away,locked=mt.locked;
+ var cls="mteam"+(isW?" fav":"")+(team.name===primaryTeam?" me":"")+(locked?" lock":"")+(locked&&!isW?" elim":"");
+ var tap=(!locked&&bothKnown)?(' data-pick="'+mt.m+'|'+esc(team.name)+'"'):(' data-ti="'+byIdx[team.name]+'"');
+ var badge=locked&&isW?'<span class="slot">🔒</span>':(isW&&bothKnown?'<span class="slot">✓</span>':"");
+ return '<div class="'+cls+'"'+tap+'>'+flag(team,18)+'<span class="mnm">'+esc(team.name)+'</span>'+badge+'</div>';
+}
 function bracketHTML(model){
- var champ=model.champion;
- var rounds=[["R32",73,88],["R16",89,96],["QF",97,100],["SF",101,102],["Final",104,104]];
+ var champ=model.champion,champLocked=model.matches[104]&&model.matches[104].locked;
+ var rounds=[["R32",73,88],["R16",89,96],["QF",97,100],["SF",101,102],["3rd",103,103],["Final",104,104]];
  var cols=rounds.map(function(rd){var ms=[];for(var m=rd[1];m<=rd[2];m++)ms.push(m);
-  return '<div class="bcol"><div class="bch">'+rd[0]+'</div>'+ms.map(function(m){var mt=model.matches[m];var w=model.winnerOf(m);
-   return '<div class="match" data-ev-name="'+m+'"><div class="mtop"><span>M'+m+'</span><span class="muted">'+mt.date+'</span></div>'+teamCell(mt.home,mt.homeLbl,w,m,"h")+teamCell(mt.away,mt.awayLbl,w,m,"a")+'</div>';}).join("")+'</div>';}).join("");
- var champBanner=champ?'<div class="champ"><span class="muted">PROJECTED CHAMPION</span><div class="cn">'+flag(champ,30)+' '+esc(champ.name)+'</div></div>':"";
- return '<p class="note">Tap a team to send them through — picks ripple up the bracket. Favourites/runner-ups are fixed by FIFA; third-place slots solved live. <b>Tap a team name</b> to advance them.</p><div class="bbar"><button class="lnk" data-act="resetpicks">↺ Reset to projection</button></div>'+champBanner+'<div class="bracket">'+cols+'</div>';
+  return '<div class="bcol"><div class="bch">'+rd[0]+'</div>'+ms.map(function(m){var mt=model.matches[m];
+   return '<div class="match'+(mt.locked?" mlock":"")+'"><div class="mtop"><span>M'+m+(mt.locked?' · result':'')+'</span><span class="muted">'+(mt.date||"")+'</span></div>'+sideCell(mt,"h")+sideCell(mt,"a")+'</div>';}).join("")+'</div>';}).join("");
+ var champBanner=champ?'<div class="champ"><span class="muted">'+(champLocked?"CHAMPIONS":"PROJECTED WINNER")+'</span><div class="cn">'+flag(champ,30)+' '+esc(champ.name)+'</div></div>':"";
+ var note=model.done?'<p class="note"><b>Tap a team to send them through</b> — your picks ripple up the bracket. Played matches show the real result and lock 🔒 (you can\u2019t override what already happened).</p>':'<p class="note"><b>Tap a confirmed team to pick who advances</b> — picks ripple up to later rounds. Slots still being decided show the possible qualifiers (e.g. \u201c3rd place \u00b7 Grp C/E/F/H/I\u201d) until those games finish. Real results lock 🔒 automatically.</p>';
+ return note+'<div class="bbar"><button class="lnk" data-act="resetpicks">↺ Reset my picks</button><span class="muted" style="margin-left:10px;font-size:11px">Locks: '+Object.keys(koResults).length+' played</span></div>'+champBanner+'<div class="bracket">'+cols+'</div>';
 }
 function predictHTML(model){
  var rows=GROUPS.map(function(g){var ts=gTeams(g);var pick=predWin[g];
@@ -652,7 +730,7 @@ function confetti(){var cv=document.getElementById("confetti");if(!cv||!cv.getCo
 function onClick(e){
  var tabBtn=closest(e.target,"[data-tab]");if(tabBtn){tab=tabBtn.getAttribute("data-tab");render();return;}
  var fav=closest(e.target,"[data-fav]");if(fav){toggleFav(fav.getAttribute("data-fav"));return;}
- var pick=closest(e.target,"[data-pick]");if(pick){var pr=pick.getAttribute("data-pick").split("|");userPicks[pr[0]]=pr[1];saveState();render();return;}
+ var pick=closest(e.target,"[data-pick]");if(pick){var pr=pick.getAttribute("data-pick").split("|");if(!koResults[pr[0]]){userPicks[pr[0]]=pr[1];saveState();render();}return;}
  var pw=closest(e.target,"[data-pwin]");if(pw){var q=pw.getAttribute("data-pwin").split("|");predWin[q[0]]=(predWin[q[0]]===q[1]?undefined:q[1]);saveState();render();return;}
  var evb=closest(e.target,"[data-ev]");if(evb){openMatch(evb.getAttribute("data-ev"));return;}
  var act=closest(e.target,"[data-act]");if(act){var a=act.getAttribute("data-act");
